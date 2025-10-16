@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz de Anime</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #000;
+        color: #FFA500;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .quiz-container {
+        background-color: #111;
+        border: 2px solid #FFA500;
+        border-radius: 15px;
+        padding: 20px;
+        max-width: 500px;
+        text-align: center;
+        box-shadow: 0 0 15px #FFA500;
+    }
+
+    img {
+        width: 100%;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        transition: transform 0.3s;
+    }
+
+    button {
+        background-color: #FFA500;
+        border: none;
+        color: #000;
+        padding: 10px 20px;
+        margin: 5px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.3s, transform 0.2s;
+    }
+
+    button:hover {
+        background-color: #FFB733;
+        transform: scale(1.05);
+    }
+
+    #score {
+        margin-top: 20px;
+        font-size: 1.2em;
+        font-weight: bold;
+    }
+
+    .hidden {
+        display: none;
+    }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h2>Quiz: Acerte o Anime!</h2>
+    <img id="animeImage" src="" alt="Anime">
+    <div id="options"></div>
+    <div id="score"></div>
+</div>
+
+<script>
+const quizData = [
+    {
+        image: "https://upload.wikimedia.org/wikipedia/pt/7/7d/Naruto_Uzumaki.png",
+        question: "Quem é o personagem da imagem?",
+        options: ["Naruto Uzumaki", "Sasuke Uchiha", "Kakashi Hatake", "Sakura Haruno"],
+        answer: "Naruto Uzumaki"
+    },
+    {
+        image: "https://upload.wikimedia.org/wikipedia/pt/4/4b/One_Piece_Logo.png",
+        question: "Qual anime é representado por este logotipo?",
+        options: ["One Piece", "Dragon Ball", "Bleach", "Fairy Tail"],
+        answer: "One Piece"
+    },
+    {
+        image: "https://upload.wikimedia.org/wikipedia/pt/3/3f/Attack_on_Titan_Logo.png",
+        question: "Qual anime é representado por este logotipo?",
+        options: ["Attack on Titan", "Naruto", "Fullmetal Alchemist", "Death Note"],
+        answer: "Attack on Titan"
+    },
+    {
+        image: "https://upload.wikimedia.org/wikipedia/pt/0/0d/Dragon_Ball_Z_logo.png",
+        question: "Qual anime é representado por este logotipo?",
+        options: ["Dragon Ball Z", "Bleach", "One Punch Man", "My Hero Academia"],
+        answer: "Dragon Ball Z"
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function loadQuestion() {
+    const question = quizData[currentQuestion];
+    const animeImage = document.getElementById("animeImage");
+    animeImage.src = question.image;
+    animeImage.style.transform = "scale(0.95)";
+    setTimeout(() => animeImage.style.transform = "scale(1)", 100);
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    const questionText = document.createElement("p");
+    questionText.innerText = question.question;
+    optionsDiv.appendChild(questionText);
+
+    question.options.forEach(option => {
+        const button = document.createElement("button");
+        button.innerText = option;
+        button.onclick = () => checkAnswer(button, option);
+        optionsDiv.appendChild(button);
+    });
+
+    document.getElementById("score").innerText = `Pontuação: ${score}`;
+}
+
+function checkAnswer(button, selected) {
+    const correctAnswer = quizData[currentQuestion].answer;
+    const buttons = document.querySelectorAll("#options button");
+
+    buttons.forEach(btn => btn.disabled = true);
+
+    if (selected === correctAnswer) {
+        score++;
+        button.style.backgroundColor = "green";
+    } else {
+        button.style.backgroundColor = "red";
+        buttons.forEach(btn => {
+            if (btn.innerText === correctAnswer) btn.style.backgroundColor = "green";
+        });
+    }
+
+    document.getElementById("score").innerText = `Pontuação: ${score}`;
+
+    setTimeout(() => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            showFinalScore();
+        }
+    }, 1000);
+}
+
+function showFinalScore() {
+    document.getElementById("animeImage").classList.add("hidden");
+    document.getElementById("options").classList.add("hidden");
+    const percentage = Math.round((score / quizData.length) * 100);
+    document.getElementById("score").innerText = `Fim do quiz! Você acertou ${percentage}% das perguntas.`;
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
